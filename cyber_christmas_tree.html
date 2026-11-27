@@ -1,1 +1,954 @@
+        }
 
+        /* 磨砂玻璃赛博面板 */
+        .glass-panel {
+            background: rgba(11, 8, 28, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(99, 102, 241, 0.12);
+        }
+
+        /* 按钮悬停发光动效 */
+        .cyber-btn {
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.65), rgba(30, 58, 138, 0.65));
+            border: 1px solid rgba(167, 139, 250, 0.45);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cyber-btn:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
+            transform: translateY(-1px);
+        }
+        .cyber-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 摄像头镜像翻转 */
+        #webcam-canvas {
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D 渲染画布容器 -->
+    <div id="canvas-container"></div>
+
+    <!-- 左上角：圣诞节快乐艺术字与实时时钟 -->
+    <section class="fixed top-4 left-4 sm:top-7 sm:left-7 z-20 pointer-events-none max-w-[72vw] sm:max-w-[55vw]">
+        <div class="space-y-1 sm:space-y-1.5">
+            <p class="cyber-en-sub text-[10px] sm:text-xs font-bold text-cyan-300/90 uppercase">
+                MERRY CHRISTMAS · CYBER AURORA
+            </p>
+            <h1 class="cyber-title text-2xl sm:text-4xl md:text-5xl font-black tracking-wider leading-tight">
+                圣诞节快乐
+            </h1>
+            <div class="pt-1 flex flex-wrap items-center gap-2">
+                <div class="glass-panel inline-flex items-center gap-2 sm:gap-2.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl border-indigo-500/30">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+                    <span id="live-date" class="text-[11px] sm:text-sm text-indigo-200/90 tracking-wider">2026年12月25日 星期五</span>
+                    <span class="text-indigo-500/60">|</span>
+                    <span id="live-time" class="digital-clock text-xs sm:text-base font-bold text-cyan-300 tracking-widest">00:00:00</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 右上角控制按钮组 -->
+    <header class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2 pointer-events-auto">
+        <button id="btn-theme" class="cyber-btn rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-indigo-100 flex items-center gap-1.5" title="切换圣诞树星辰配色">
+            <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+            <span id="theme-name">七彩流光</span>
+        </button>
+
+        <button id="btn-camera" class="cyber-btn rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-cyan-100 flex items-center gap-1.5" title="开启/关闭手势摄像头">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            <span id="cam-btn-text">手势识别</span>
+        </button>
+
+        <button id="btn-fullscreen" class="cyber-btn rounded-full p-2 text-indigo-200" title="全屏沉浸模式">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+        </button>
+    </header>
+
+    <!-- 左下角：手势与系统状态实时反馈胶囊 -->
+    <div class="fixed bottom-4 left-4 sm:bottom-7 sm:left-7 z-20 pointer-events-none max-w-[85vw]">
+        <div class="glass-panel pointer-events-auto rounded-full px-4 py-2 inline-flex items-center gap-3 max-w-full">
+            <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3 text-xs sm:text-sm overflow-hidden">
+                <span id="gesture-label" class="font-bold text-cyan-300 whitespace-nowrap">初始化星辰引擎...</span>
+                <span id="gesture-hint" class="text-slate-300/80 text-[11px] sm:text-xs truncate">支持摄像头手势或鼠标/触控拖拽交互</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右下角：可折叠摄像头骨架预览窗与手势指南 -->
+    <aside id="camera-widget" class="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-20 flex flex-col items-end gap-2">
+        <!-- 摄像头画面与骨骼绘制区 -->
+        <div id="webcam-box" class="glass-panel rounded-2xl p-2 hidden transition-all duration-300 w-36 sm:w-44">
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-950/90 border border-indigo-500/30">
+                <video id="webcam-video" class="hidden" playsinline autoplay muted></video>
+                <canvas id="webcam-canvas" class="w-full h-full object-cover"></canvas>
+                <div class="absolute bottom-1 left-1.5 right-1.5 flex justify-between items-center text-[10px] text-cyan-300/90 bg-black/50 px-1.5 py-0.5 rounded">
+                    <span>AI 手势追踪</span>
+                    <span id="fps-badge">LIVE</span>
+                </div>
+            </div>
+            <!-- 简明手势说明 -->
+            <div class="mt-2 px-1 space-y-1 text-[11px] text-indigo-200/90 leading-tight">
+                <div class="flex items-center justify-between">
+                    <span>👋 左右移动</span>
+                    <span class="text-cyan-300">旋转 & 变色</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>🖐 张开 / ✊ 握拳</span>
+                    <span class="text-pink-300">星爆放大/收缩</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>✌️ 比耶手势</span>
+                    <span class="text-amber-300">切换流光主题</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 非阻塞消息提示 Toast -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 transition-opacity duration-300">
+        <div id="toast-text" class="glass-panel rounded-full px-5 py-2 text-xs sm:text-sm font-medium text-cyan-200 border-cyan-400/40"></div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 全局状态与配色主题定义
+         * ============================================================================
+         */
+        const COLOR_THEMES = [
+            { name: '七彩流光', mode: 'rainbow', hueOffset: 0.0, sat: 0.92, light: 0.62 },
+            { name: '霓虹粉紫', mode: 'cyberpunk', hueOffset: 0.82, sat: 0.95, light: 0.64 },
+            { name: '冰蓝极光', mode: 'aurora', hueOffset: 0.52, sat: 0.90, light: 0.62 },
+            { name: '翡翠星金', mode: 'emerald', hueOffset: 0.36, sat: 0.88, light: 0.58 },
+            { name: '烈焰玫瑰', mode: 'rose', hueOffset: 0.96, sat: 0.95, light: 0.62 }
+        ];
+
+        const appState = {
+            themeIndex: 0,
+            // 圣诞树旋转控制
+            targetRotY: 0,
+            currentRotY: 0,
+            targetRotX: 0.08,
+            currentRotX: 0.08,
+            autoRotateSpeed: 0.0045,
+
+            // 扩散与缩放（>0 为星爆散开，<1.0 为向内收缩）
+            targetExplosion: 0.0,
+            currentExplosion: 0.0,
+            targetTreeScale: 1.0,
+            currentTreeScale: 1.0,
+            targetZoom: 34,
+            currentZoom: 34,
+
+            // 手势控制的动态色相偏移 (0.0 ~ 1.0)
+            targetHueShift: 0.0,
+            currentHueShift: 0.0,
+            handActive: false,
+            lastGestureSwitchTime: 0,
+
+            // 鼠标/触摸拖拽状态
+            isDragging: false,
+            prevMouseX: 0,
+            prevMouseY: 0
+        };
+
+        // Toast 轻量提示函数
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            if (!box || !text) return;
+            text.textContent = msg;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        /**
+         * ============================================================================
+         * 2. 左上角实时日期与赛博数字时钟更新
+         * ============================================================================
+         */
+        function updateDateTime() {
+            const now = new Date();
+            const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const dayName = days[now.getDay()];
+
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            const dateEl = document.getElementById('live-date');
+            const timeEl = document.getElementById('live-time');
+            if (dateEl) dateEl.textContent = `${year}年${month}月${date}日 ${dayName}`;
+            if (timeEl) timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        /**
+         * ============================================================================
+         * 3. Three.js 场景、蓝紫色动态极光、漫天繁星与发光粒子圣诞树
+         * ============================================================================
+         */
+        let scene, camera, renderer, composer, bloomPass;
+        let treeGroup, treePoints, treeGeometry;
+        let starTopGroup, starCoreMesh, starHaloMesh;
+        let auroraUniforms, bgStarsPoints;
+        let orbitRings = [];
+
+        // 圣诞树粒子数据数组
+        const TREE_PARTICLE_COUNT = 6800;
+        const treeBasePositions = new Float32Array(TREE_PARTICLE_COUNT * 3);
+        const treeScatterDirs = new Float32Array(TREE_PARTICLE_COUNT * 3);
+        const treeParticleSeeds = new Float32Array(TREE_PARTICLE_COUNT);
+
+        // 生成发光星辰粒子的程序化径向渐变纹理
+        function createStarSpriteTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+
+            const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            gradient.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+            gradient.addColorStop(0.22, 'rgba(255, 255, 255, 0.9)');
+            gradient.addColorStop(0.5, 'rgba(200, 220, 255, 0.35)');
+            gradient.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 64, 64);
+
+            // 十字星芒高光
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(32, 8);
+            ctx.lineTo(32, 56);
+            ctx.moveTo(8, 32);
+            ctx.lineTo(56, 32);
+            ctx.stroke();
+
+            const texture = new THREE.CanvasTexture(canvas);
+            return texture;
+        }
+
+        // 初始化主 3D 场景
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x040212, 0.009);
+
+            camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 400);
+            camera.position.set(0, 2.5, appState.currentZoom);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ReinhardToneMapping;
+            container.appendChild(renderer.domElement);
+
+            // 后期辉光特效（让星辰粒子产生梦幻霓虹发光）
+            const renderScene = new THREE.RenderPass(scene, camera);
+            bloomPass = new THREE.UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight),
+                1.45, // 发光强度
+                0.55, // 发光半径
+                0.15  // 发光阈值
+            );
+
+            composer = new THREE.EffectComposer(renderer);
+            composer.addPass(renderScene);
+            composer.addPass(bloomPass);
+
+            const starTexture = createStarSpriteTexture();
+
+            // A. 创建背景淡淡的蓝紫色流动极光天幕
+            createAuroraBackdrop();
+
+            // B. 创建背景布满深空的闪烁星辰
+            createStarfieldBackground(starTexture);
+
+            // C. 创建核心赛博星辰粒子圣诞树
+            createCyberChristmasTree(starTexture);
+
+            // D. 创建树顶七彩发光立体星
+            createTreeTopStar(starTexture);
+
+            // E. 创建底部赛博星轨光环
+            createBaseOrbitRings();
+
+            // 绑定窗口尺寸自适应与鼠标/触控交互
+            window.addEventListener('resize', onWindowResize);
+            bindPointerInteractions(renderer.domElement);
+        }
+
+        // A. 自定义着色器实现淡淡的蓝紫色极光背景
+        function createAuroraBackdrop() {
+            auroraUniforms = {
+                uTime: { value: 0.0 }
+            };
+
+            const auroraMaterial = new THREE.ShaderMaterial({
+                uniforms: auroraUniforms,
+                depthWrite: false,
+                side: THREE.BackSide,
+                vertexShader: `
+                    varying vec2 vUv;
+                    varying vec3 vWorldPos;
+                    void main() {
+                        vUv = uv;
+                        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                        vWorldPos = worldPosition.xyz;
+                        gl_Position = projectionMatrix * viewMatrix * worldPosition;
+                    }
+                `,
+                fragmentShader: `
+                    uniform float uTime;
+                    varying vec2 vUv;
+                    varying vec3 vWorldPos;
+
+                    // 简易二维平滑噪声函数
+                    float hash(vec2 p) {
+                        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                    }
+                    float noise(vec2 p) {
+                        vec2 i = floor(p);
+                        vec2 f = fract(p);
+                        vec2 u = f * f * (3.0 - 2.0 * f);
+                        return mix(
+                            mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                            u.y
+                        );
+                    }
+
+                    void main() {
+                        // 深邃夜空底色
+                        vec3 deepSpace = vec3(0.015, 0.008, 0.045);
+
+                        // 极光波浪丝带计算
+                        float wave1 = sin(vUv.x * 10.0 + uTime * 0.35 + noise(vec2(vUv.x * 4.0, uTime * 0.15)) * 3.0);
+                        float wave2 = cos(vUv.x * 16.0 - uTime * 0.25 + noise(vec2(vUv.x * 6.0, uTime * 0.2)) * 2.5);
+                        float ribbon = smoothstep(0.15, 0.88, 1.0 - abs(vUv.y - 0.56 - wave1 * 0.07 - wave2 * 0.04) * 3.6);
+
+                        // 垂直帘幕条纹
+                        float curtains = noise(vec2(vUv.x * 28.0 + uTime * 0.2, vUv.y * 3.0 - uTime * 0.1));
+                        float intensity = ribbon * (0.35 + 0.65 * curtains);
+
+                        // 淡淡的蓝紫色极光色调（电光紫 + 靛蓝 + 浅青紫）
+                        vec3 violetAurora = vec3(0.32, 0.12, 0.62);
+                        vec3 blueAurora = vec3(0.10, 0.28, 0.68);
+                        vec3 auroraColor = mix(violetAurora, blueAurora, sin(vUv.x * 6.28 + uTime * 0.2) * 0.5 + 0.5);
+
+                        // 底部微弱地平线光晕
+                        float horizonGlow = smoothstep(0.45, 0.0, vUv.y) * 0.14;
+                        vec3 finalColor = deepSpace + auroraColor * intensity * 0.42 + vec3(0.14, 0.08, 0.32) * horizonGlow;
+
+                        gl_FragColor = vec4(finalColor, 1.0);
+                    }
+                `
+            });
+
+            const skyGeo = new THREE.SphereGeometry(160, 48, 32);
+            const skyMesh = new THREE.Mesh(skyGeo, auroraMaterial);
+            scene.add(skyMesh);
+        }
+
+        // B. 背景漫天繁星粒子（远近两层形成视差立体感）
+        function createStarfieldBackground(starTexture) {
+            const starCount = 4200;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(starCount * 3);
+            const colors = new Float32Array(starCount * 3);
+
+            const color = new THREE.Color();
+            for (let i = 0; i < starCount; i++) {
+                // 在球壳空间内均匀分布
+                const radius = 45 + Math.random() * 105;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+
+                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = radius * Math.cos(phi);
+                positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+
+                // 星光色彩以冷白、淡蓝、淡紫、浅金为主
+                const paletteChoice = Math.random();
+                if (paletteChoice < 0.45) {
+                    color.setHSL(0.62 + Math.random() * 0.12, 0.55, 0.78); // 淡蓝紫星
+                } else if (paletteChoice < 0.8) {
+                    color.setHSL(0.55, 0.15, 0.88); // 银白星
+                } else {
+                    color.setHSL(0.12 + Math.random() * 0.08, 0.65, 0.78); // 暖星光
+                }
+
+                colors[i * 3] = color.r;
+                colors[i * 3 + 1] = color.g;
+                colors[i * 3 + 2] = color.b;
+            }
+
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const mat = new THREE.PointsMaterial({
+                size: 0.72,
+                map: starTexture,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.88,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            bgStarsPoints = new THREE.Points(geo, mat);
+            scene.add(bgStarsPoints);
+        }
+
+        // C. 核心赛博星辰粒子圣诞树（多层螺旋星带 + 内部星云核心）
+        function createCyberChristmasTree(starTexture) {
+            treeGroup = new THREE.Group();
+            scene.add(treeGroup);
+
+            treeGeometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(TREE_PARTICLE_COUNT * 3);
+            const colors = new Float32Array(TREE_PARTICLE_COUNT * 3);
+
+            const treeHeight = 20.0;
+            const baseRadius = 8.4;
+
+            for (let i = 0; i < TREE_PARTICLE_COUNT; i++) {
+                // 归一化高度 t (0 在底部, 1 在树尖)
+                const t = Math.pow(Math.random(), 0.85);
+                const y = t * treeHeight - treeHeight * 0.48;
+
+                // 树冠分层波浪轮廓，营造真实松枝层次感
+                const layerWave = 1.0 + 0.16 * Math.sin(t * Math.PI * 11.0);
+                const maxR = (1.0 - t) * baseRadius * layerWave;
+
+                let x, z, angle;
+                if (i < TREE_PARTICLE_COUNT * 0.68) {
+                    // 68% 粒子沿 5 条主螺旋星辰彩带分布
+                    const armIndex = i % 5;
+                    const armOffset = (armIndex / 5) * Math.PI * 2;
+                    angle = t * Math.PI * 10.5 + armOffset + (Math.random() - 0.5) * 0.48;
+                    const r = maxR * (0.82 + Math.random() * 0.25);
+                    x = Math.cos(angle) * r;
+                    z = Math.sin(angle) * r;
+                } else {
+                    // 32% 粒子填充树体内部星辰体积
+                    angle = Math.random() * Math.PI * 2;
+                    const r = maxR * Math.sqrt(Math.random()) * 0.85;
+                    x = Math.cos(angle) * r;
+                    z = Math.sin(angle) * r;
+                }
+
+                treeBasePositions[i * 3] = x;
+                treeBasePositions[i * 3 + 1] = y;
+                treeBasePositions[i * 3 + 2] = z;
+
+                positions[i * 3] = x;
+                positions[i * 3 + 1] = y;
+                positions[i * 3 + 2] = z;
+
+                // 计算手势张开时的放射状星爆方向向量（加大扩散力度）
+                const len = Math.sqrt(x * x + y * y + z * z) || 1;
+                const burstScale = 14.0 + Math.random() * 22.0;
+                treeScatterDirs[i * 3] = (x / len) * burstScale + (Math.random() - 0.5) * 6;
+                treeScatterDirs[i * 3 + 1] = (y / len) * burstScale * 0.78 + (Math.random() - 0.5) * 6;
+                treeScatterDirs[i * 3 + 2] = (z / len) * burstScale + (Math.random() - 0.5) * 6;
+
+                // 保存高度比例与螺旋角度用于实时流光着色
+                treeParticleSeeds[i] = t + (angle / (Math.PI * 2)) * 0.15;
+            }
+
+            treeGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            treeGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const treeMaterial = new THREE.PointsMaterial({
+                size: 0.58,
+                map: starTexture,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.96,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            treePoints = new THREE.Points(treeGeometry, treeMaterial);
+            treeGroup.add(treePoints);
+        }
+
+        // D. 树顶发光立体星芒
+        function createTreeTopStar(starTexture) {
+            starTopGroup = new THREE.Group();
+            starTopGroup.position.set(0, 10.9, 0);
+
+            // 八面体钻石星核
+            const coreGeo = new THREE.OctahedronGeometry(0.95, 0);
+            const coreMat = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                wireframe: false
+            });
+            starCoreMesh = new THREE.Mesh(coreGeo, coreMat);
+            starTopGroup.add(starCoreMesh);
+
+            // 外层星芒光晕精灵
+            const spriteMat = new THREE.SpriteMaterial({
+                map: starTexture,
+                color: 0xfef08a,
+                transparent: true,
+                blending: THREE.AdditiveBlending
+            });
+            starHaloMesh = new THREE.Sprite(spriteMat);
+            starHaloMesh.scale.set(6.5, 6.5, 1);
+            starTopGroup.add(starHaloMesh);
+
+            treeGroup.add(starTopGroup);
+        }
+
+        // E. 底部赛博能量光环
+        function createBaseOrbitRings() {
+            const radii = [9.2, 11.4];
+            radii.forEach((r, idx) => {
+                const ringGeo = new THREE.RingGeometry(r - 0.06, r + 0.06, 96);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: idx === 0 ? 0x38bdf8 : 0xa855f7,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.42,
+                    blending: THREE.AdditiveBlending
+                });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = -9.8;
+                treeGroup.add(ring);
+                orbitRings.push(ring);
+            });
+        }
+
+        // 实时更新圣诞树七彩发光颜色与手势变色
+        const tempColor = new THREE.Color();
+        function updateTreeParticles(elapsedTime) {
+            const posArr = treeGeometry.attributes.position.array;
+            const colArr = treeGeometry.attributes.color.array;
+
+            const theme = COLOR_THEMES[appState.themeIndex];
+            const explosion = appState.currentExplosion;
+            const treeScale = appState.currentTreeScale;
+            const hueShift = appState.currentHueShift;
+
+            for (let i = 0; i < TREE_PARTICLE_COUNT; i++) {
+                const idx = i * 3;
+                const seed = treeParticleSeeds[i];
+
+                // 1. 位置计算：整体收缩放大倍率 + 手势张开时的星爆扩散 + 呼吸微动
+                const breathe = Math.sin(elapsedTime * 2.2 + seed * 12.0) * 0.06;
+                const scaleFactor = treeScale * (1 + breathe);
+                posArr[idx] = treeBasePositions[idx] * scaleFactor + treeScatterDirs[idx] * explosion;
+                posArr[idx + 1] = treeBasePositions[idx + 1] * treeScale + treeScatterDirs[idx + 1] * explosion;
+                posArr[idx + 2] = treeBasePositions[idx + 2] * scaleFactor + treeScatterDirs[idx + 2] * explosion;
+
+                // 2. 颜色计算：七彩流光渐变 + 手势横向移动实时变色 + 闪烁亮度
+                let hue;
+                if (theme.mode === 'rainbow') {
+                    // 七彩螺旋流动光谱，叠加手势实时色相偏移
+                    hue = (seed * 1.15 - elapsedTime * 0.14 + hueShift) % 1.0;
+                } else {
+                    // 特定主题色系在局部色域内呼吸渐变，同时支持手势微调
+                    const wave = Math.sin(seed * 6.0 - elapsedTime * 1.5) * 0.08;
+                    hue = (theme.hueOffset + wave + hueShift * 0.45) % 1.0;
+                }
+                if (hue < 0) hue += 1.0;
+
+                // 星辰周期性闪烁亮度
+                const twinkle = 0.72 + 0.28 * Math.sin(elapsedTime * 4.5 + i * 0.37);
+                const lightness = Math.min(0.88, theme.light * twinkle + explosion * 0.18);
+
+                tempColor.setHSL(hue, theme.sat, lightness);
+                colArr[idx] = tempColor.r;
+                colArr[idx + 1] = tempColor.g;
+                colArr[idx + 2] = tempColor.b;
+            }
+
+            treeGeometry.attributes.position.needsUpdate = true;
+            treeGeometry.attributes.color.needsUpdate = true;
+
+            // 更新树顶五角星颜色与自转（同步响应整体收缩/放大）
+            if (starTopGroup) {
+                starTopGroup.position.y = 10.9 * treeScale + explosion * 7.5;
+                const starScale = Math.max(0.55, treeScale * (1 + explosion * 0.35));
+                starTopGroup.scale.set(starScale, starScale, starScale);
+                starCoreMesh.rotation.y = elapsedTime * 1.6;
+                const starHue = (elapsedTime * 0.2 + hueShift) % 1.0;
+                starHaloMesh.material.color.setHSL(starHue, 0.9, 0.72);
+                const pulse = 6.2 + Math.sin(elapsedTime * 4.0) * 0.9;
+                starHaloMesh.scale.set(pulse, pulse, 1);
+            }
+        }
+
+        // 主渲染循环
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            // 更新极光着色器时间
+            if (auroraUniforms) {
+                auroraUniforms.uTime.value = elapsedTime;
+            }
+
+            // 背景星空缓慢自转
+            if (bgStarsPoints) {
+                bgStarsPoints.rotation.y = elapsedTime * 0.012;
+                bgStarsPoints.rotation.x = Math.sin(elapsedTime * 0.05) * 0.03;
+            }
+
+            // 未用手势或未拖拽时，圣诞树自动优雅旋转
+            if (!appState.handActive && !appState.isDragging) {
+                appState.targetRotY += appState.autoRotateSpeed;
+            }
+
+            // 平滑插值所有交互状态
+            appState.currentRotY += (appState.targetRotY - appState.currentRotY) * 0.08;
+            appState.currentRotX += (appState.targetRotX - appState.currentRotX) * 0.08;
+            appState.currentExplosion += (appState.targetExplosion - appState.currentExplosion) * 0.1;
+            appState.currentTreeScale += (appState.targetTreeScale - appState.currentTreeScale) * 0.1;
+            appState.currentZoom += (appState.targetZoom - appState.currentZoom) * 0.09;
+            appState.currentHueShift += (appState.targetHueShift - appState.currentHueShift) * 0.08;
+
+            treeGroup.rotation.y = appState.currentRotY;
+            treeGroup.rotation.x = appState.currentRotX;
+            camera.position.z = appState.currentZoom;
+
+            // 底部光环随手势色相同步变色
+            orbitRings.forEach((ring, idx) => {
+                const ringHue = ((idx === 0 ? 0.55 : 0.78) + appState.currentHueShift) % 1.0;
+                ring.material.color.setHSL(ringHue, 0.85, 0.6);
+                ring.scale.setScalar(1 + appState.currentExplosion * 0.45);
+            });
+
+            updateTreeParticles(elapsedTime);
+            composer.render();
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /**
+         * ============================================================================
+         * 4. 鼠标 / 触控降级与增强交互绑定
+         * ============================================================================
+         */
+        function bindPointerInteractions(domElement) {
+            domElement.addEventListener('pointerdown', (e) => {
+                appState.isDragging = true;
+                appState.prevMouseX = e.clientX;
+                appState.prevMouseY = e.clientY;
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!appState.isDragging) return;
+                const dx = e.clientX - appState.prevMouseX;
+                const dy = e.clientY - appState.prevMouseY;
+                appState.prevMouseX = e.clientX;
+                appState.prevMouseY = e.clientY;
+
+                appState.targetRotY += dx * 0.008;
+                appState.targetRotX = Math.max(-0.35, Math.min(0.45, appState.targetRotX + dy * 0.005));
+                // 水平滑动微调色相
+                appState.targetHueShift = (appState.targetHueShift + dx * 0.0012) % 1.0;
+            });
+
+            window.addEventListener('pointerup', () => {
+                appState.isDragging = false;
+            });
+
+            // 鼠标滚轮加大收缩与放大范围
+            domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                appState.targetZoom = Math.max(11, Math.min(68, appState.targetZoom + e.deltaY * 0.032));
+                // 滚轮拉近时同步放大星树，拉远时收缩
+                const zoomRatio = (34 - appState.targetZoom) / 23;
+                appState.targetTreeScale = Math.max(0.52, Math.min(1.65, 1.0 + zoomRatio * 0.45));
+            }, { passive: false });
+
+            // 双击切换配色
+            domElement.addEventListener('dblclick', () => {
+                cycleColorTheme();
+            });
+        }
+
+        function cycleColorTheme() {
+            appState.themeIndex = (appState.themeIndex + 1) % COLOR_THEMES.length;
+            const theme = COLOR_THEMES[appState.themeIndex];
+            document.getElementById('theme-name').textContent = theme.name;
+            showToast(`✨ 圣诞树星辰切换为「${theme.name}」`);
+        }
+
+        /**
+         * ============================================================================
+         * 5. MediaPipe Hands 摄像头实时手势识别引擎
+         * ============================================================================
+         */
+        let handsDetector = null;
+        let webcamStream = null;
+        let isCameraRunning = false;
+        let animationFrameCam = null;
+
+        const videoEl = document.getElementById('webcam-video');
+        const webcamCanvas = document.getElementById('webcam-canvas');
+        const webcamCtx = webcamCanvas.getContext('2d');
+
+        function updateGestureUI(label, hint, dotColorClass) {
+            document.getElementById('gesture-label').textContent = label;
+            document.getElementById('gesture-hint').textContent = hint;
+            const dot = document.getElementById('status-dot');
+            dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotColorClass}`;
+        }
+
+        // 计算两点欧氏距离
+        function dist2D(p1, p2) {
+            return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        }
+
+        // 处理单帧手势关键点回调
+        function onHandResults(results) {
+            webcamCanvas.width = videoEl.videoWidth || 320;
+            webcamCanvas.height = videoEl.videoHeight || 240;
+
+            webcamCtx.save();
+            webcamCtx.clearRect(0, 0, webcamCanvas.width, webcamCanvas.height);
+            webcamCtx.drawImage(results.image, 0, 0, webcamCanvas.width, webcamCanvas.height);
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                appState.handActive = true;
+                const landmarks = results.multiHandLandmarks[0];
+
+                // 绘制赛博霓虹手部骨骼连线
+                if (typeof drawConnectors !== 'undefined' && typeof HAND_CONNECTIONS !== 'undefined') {
+                    drawConnectors(webcamCtx, landmarks, HAND_CONNECTIONS, { color: '#22d3ee', lineWidth: 2 });
+                    drawLandmarks(webcamCtx, landmarks, { color: '#f472b6', lineWidth: 1, radius: 2.5 });
+                }
+
+                // 手腕 (0) 与掌心参考点 (9: 中指根部)
+                const wrist = landmarks[0];
+                const middleBase = landmarks[9];
+                const palmScale = dist2D(wrist, middleBase) || 0.1;
+
+                // 计算五指指尖相对手腕的归一化平均伸展度
+                const fingerTips = [8, 12, 16, 20];
+                let avgTipDist = 0;
+                fingerTips.forEach(idx => {
+                    avgTipDist += dist2D(wrist, landmarks[idx]) / palmScale;
+                });
+                avgTipDist /= fingerTips.length;
+
+                // 检测“比耶 ✌️”手势（食指与中指伸直，无名指与小指弯曲）
+                const indexExtended = dist2D(wrist, landmarks[8]) / palmScale > 1.75;
+                const middleExtended = dist2D(wrist, landmarks[12]) / palmScale > 1.75;
+                const ringFolded = dist2D(wrist, landmarks[16]) / palmScale < 1.35;
+                const pinkyFolded = dist2D(wrist, landmarks[20]) / palmScale < 1.35;
+                const isPeaceSign = indexExtended && middleExtended && ringFolded && pinkyFolded;
+
+                // 1. 手掌横向位置 -> 控制圣诞树旋转 + 实时七彩色相变化
+                // 注意前置摄像头镜像，(1 - x) 对应屏幕从左到右 0 -> 1
+                const normalizedX = 1.0 - middleBase.x;
+                const normalizedY = middleBase.y;
+
+                appState.targetRotY = (normalizedX - 0.5) * Math.PI * 3.2;
+                appState.targetRotX = (normalizedY - 0.5) * 0.65;
+                appState.targetHueShift = normalizedX; // 手掌左右滑动平滑变色
+
+                // 2. 识别“握拳 ✊” vs “五指张开 🖐” —— 强化极致的收缩与放大扩散对比
+                let gestureName = '🖐 手掌追踪中';
+                if (isPeaceSign) {
+                    gestureName = '✌️ 胜利手势 · 切换流光主题';
+                    const now = Date.now();
+                    if (now - appState.lastGestureSwitchTime > 1400) {
+                        appState.lastGestureSwitchTime = now;
+                        cycleColorTheme();
+                    }
+                    appState.targetExplosion = 0.0;
+                    appState.targetTreeScale = 1.0;
+                } else if (avgTipDist < 1.32) {
+                    // 握拳：强力向内高密度收缩凝聚成能量核心
+                    const squeezeFactor = Math.max(0, Math.min(1, (1.32 - avgTipDist) / 0.45));
+                    gestureName = '✊ 握拳极速收缩 · 星核高密凝聚';
+                    appState.targetExplosion = 0.0;
+                    appState.targetTreeScale = 0.55 - squeezeFactor * 0.17; // 最小可收缩至 0.38 倍
+                    appState.targetZoom = 38;
+                } else if (avgTipDist > 1.72) {
+                    // 五指张开：触发超大倍率星爆放大与全屏星辰扩散
+                    const spreadFactor = Math.min(1.0, (avgTipDist - 1.72) / 0.65);
+                    gestureName = '✨ 张开手掌 · 巨型星爆扩散放大';
+                    appState.targetExplosion = spreadFactor * 1.65;
+                    appState.targetTreeScale = 1.0 + spreadFactor * 0.58; // 树体同步放大至 1.58 倍
+                    appState.targetZoom = 24 - spreadFactor * 5; // 镜头同步推进增强沉浸感
+                } else {
+                    // 自然手势：平滑还原标准形态
+                    appState.targetExplosion = 0.0;
+                    appState.targetTreeScale = 1.0;
+                    appState.targetZoom = 34;
+                }
+
+                updateGestureUI(
+                    gestureName,
+                    `色相偏移 ${Math.round(normalizedX * 360)}° · 缩放倍率 ${appState.targetTreeScale.toFixed(2)}x`,
+                    'bg-emerald-400 shadow-[0_0_10px_#34d399]'
+                );
+            } else {
+                appState.handActive = false;
+                appState.targetExplosion = 0.0;
+                appState.targetTreeScale = 1.0;
+                updateGestureUI(
+                    '等待手势入镜...',
+                    '请将手掌置于摄像头前（张开巨幅放大 / 握拳极致收缩 / 移动变色）',
+                    'bg-cyan-400'
+                );
+            }
+            webcamCtx.restore();
+        }
+
+        // 启动摄像头与 MediaPipe 推理循环
+        async function startCameraGesture() {
+            if (isCameraRunning) {
+                stopCameraGesture();
+                return;
+            }
+
+            // 预检浏览器媒体设备支持情况与物理摄像头是否存在，避免抛出 NotFoundError
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                updateGestureUI(
+                    '触控/鼠标交互模式',
+                    '当前浏览器不支持摄像头接口（拖拽旋转 · 滚轮缩放 · 双击变色）',
+                    'bg-purple-400'
+                );
+                return;
+            }
+
+            try {
+                if (navigator.mediaDevices.enumerateDevices) {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const hasVideoInput = devices.some(device => device.kind === 'videoinput');
+                    if (!hasVideoInput) {
+                        updateGestureUI(
+                            '触控/鼠标交互模式',
+                            '未检测到摄像头设备（支持鼠标拖拽旋转 · 滚轮缩放 · 双击变色）',
+                            'bg-purple-400'
+                        );
+                        return;
+                    }
+                }
+
+                updateGestureUI('正在请求摄像头...', '请允许浏览器访问摄像头以开启手势魔法', 'bg-amber-400 animate-pulse');
+
+                webcamStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 320, height: 240, facingMode: 'user' },
+                    audio: false
+                });
+                videoEl.srcObject = webcamStream;
+                await videoEl.play();
+
+                if (!handsDetector && typeof Hands !== 'undefined') {
+                    handsDetector = new Hands({
+                        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+                    });
+                    handsDetector.setOptions({
+                        maxNumHands: 1,
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.6,
+                        minTrackingConfidence: 0.55
+                    });
+                    handsDetector.onResults(onHandResults);
+                }
+
+                isCameraRunning = true;
+                document.getElementById('webcam-box').classList.remove('hidden');
+                document.getElementById('cam-btn-text').textContent = '关闭手势';
+                showToast('📷 手势控制已启动！挥动或张开手掌试试');
+
+                async function processVideoFrame() {
+                    if (!isCameraRunning) return;
+                    if (videoEl.readyState >= 2 && handsDetector) {
+                        await handsDetector.send({ image: videoEl });
+                    }
+                    animationFrameCam = requestAnimationFrame(processVideoFrame);
+                }
+                processVideoFrame();
+
+            } catch (err) {
+                isCameraRunning = false;
+                appState.handActive = false;
+                updateGestureUI(
+                    '触控/鼠标交互模式',
+                    '未开启摄像头（支持鼠标拖拽旋转 · 滚轮缩放 · 双击切换色彩）',
+                    'bg-purple-400'
+                );
+                showToast('未检测到摄像头或权限未开启，已切换至鼠标/触控模式');
+            }
+        }
+
+        function stopCameraGesture() {
+            isCameraRunning = false;
+            appState.handActive = false;
+            appState.targetExplosion = 0.0;
+            appState.targetTreeScale = 1.0;
+            if (animationFrameCam) cancelAnimationFrame(animationFrameCam);
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+                webcamStream = null;
+            }
+            document.getElementById('webcam-box').classList.add('hidden');
+            document.getElementById('cam-btn-text').textContent = '开启手势';
+            updateGestureUI(
+                '手势识别已暂停',
+                '点击右上角“开启手势”重新启用，或直接拖拽屏幕交互',
+                'bg-indigo-400'
+            );
+        }
+
+        /**
+         * ============================================================================
+         * 6. 顶部按钮事件绑定与程序入口
+         * ============================================================================
+         */
+        document.getElementById('btn-theme').addEventListener('click', cycleColorTheme);
+        document.getElementById('btn-camera').addEventListener('click', startCameraGesture);
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        window.onload = function () {
+            initScene();
+            animate();
+            // 自动尝试启动摄像头手势识别（若无权限或无摄像头则平滑降级）
+            startCameraGesture();
+        };
+    </script>
+</body>
+</html>
